@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NET Vocabulary Preparation Dashboard — Barron's 800 High-Frequency Words</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .urdu-text {
+      font-family: 'Noto Nastaliq Urdu', 'Jameel Noori Nastaliq', serif;
+      line-height: 2.3;
+      padding-top: 2px;
+      padding-bottom: 2px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    .swipe-next {
+      animation: slideInRight 0.22s ease-out forwards;
+    }
+    .swipe-prev {
+      animation: slideInLeft 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header Banner -->
+  <header class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-4 sm:py-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span class="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 rounded-full">
+              Barron's 800 High-Frequency Words
+            </span>
+            <span class="px-2.5 py-0.5 text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 rounded-full">
+              NUST NET Verbal Prep
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            NET Vocabulary Preparation Dashboard
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            Interactive Cards, Multi-Mode NET Quiz, Weak-Word Drill &amp; Progress Analytics
+          </p>
+        </div>
+
+        <!-- Live Mastery Summary Pill -->
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-2.5 flex items-center justify-between sm:justify-end gap-4">
+          <div>
+            <div class="text-[11px] uppercase tracking-wider text-indigo-200 font-semibold">Mastery Summary</div>
+            <div class="text-lg sm:text-xl font-extrabold text-white" id="mastery-percent-text">0% Mastered</div>
+          </div>
+          <div class="w-14 h-14 rounded-full bg-slate-800/90 border-2 border-emerald-400 flex items-center justify-center text-xs font-extrabold text-emerald-300" id="mastery-ratio-circle">
+            0/50
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 4 Sticky Navigation Tabs ONLY -->
+  <nav class="sticky top-2 z-30 max-w-6xl w-full mx-auto px-3 sm:px-4 pt-3">
+    <div class="bg-white/95 backdrop-blur-md p-1.5 rounded-2xl shadow-md border border-slate-200/90">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5" role="tablist">
+        <button id="tab-btn-words" onclick="switchTab('words')" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition bg-indigo-600 text-white shadow-sm">
+          <span>📚 Word Cards (50)</span>
+        </button>
+        <button id="tab-btn-daily" onclick="switchTab('daily')" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100"><span>📅 Daily &amp; Tested</span></button>
+        <button id="tab-btn-quiz" onclick="switchTab('quiz')" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+          <span>⚡ Dynamic NET Quiz</span>
+        </button>
+        <button id="tab-btn-weak" onclick="switchTab('weak')" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+          <span>🎯 Weak Words</span>
+          <span id="weak-count-badge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-rose-100 text-rose-700 font-extrabold">0</span>
+        </button>
+        <button id="tab-btn-report" onclick="switchTab('report')" class="tab-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:bg-slate-100">
+          <span>📊 Progress &amp; Report</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="max-w-6xl w-full mx-auto px-3 sm:px-4 py-4 sm:py-6 flex-1 space-y-5">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: INTERACTIVE WORD CARDS                                         -->
+    <!-- ===================================================================== -->
+    <section id="tab-words" class="tab-panel space-y-4 animate-fade-in">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400">🔍</span>
+            <input
+              type="text"
+              id="word-search-input"
+              placeholder="Search English word, Urdu meaning, synonym, antonym, or root..."
+              class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition"
+            />
+          </div>
+          <div class="flex gap-2">
+            <button id="toggle-expand-all-btn" onclick="toggleExpandAllCards()" class="flex-1 sm:flex-none px-4 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              Expand All
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Pills -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="word-filter-pills">
+          <button data-filter="ALL" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-indigo-600 text-white whitespace-nowrap transition">All</button>
+          <button data-filter="MEDIUM" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">Medium Level</button>
+          <button data-filter="ADVANCED" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition">Advanced Level</button>
+          <button data-filter="GREEN" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap transition">🟢 Green (Mastered)</button>
+          <button data-filter="RED" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap transition">🔴 Red (Weak)</button>
+          <button data-filter="YELLOW" class="filter-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap transition">🟡 Yellow (Unattempted)</button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500">
+        <span id="word-list-count-label">Showing 50 words • Cards start compact; tap header to expand details</span>
+        <div class="flex items-center gap-3">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Green</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Red</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Yellow</span>
+        </div>
+      </div>
+
+      <div id="word-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: MULTI-MODE DYNAMIC NET QUIZ                                    -->
+    <!-- ===================================================================== -->
+    <section id="tab-daily" class="tab-panel hidden space-y-4 animate-fade-in"><div id="daily-root" class="space-y-4"></div></section>
+
+    <section id="tab-quiz" class="tab-panel hidden space-y-4 animate-fade-in">
+      <!-- Mode Selector Bar -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button id="mode-seq-btn" onclick="requestModeSwitch('sequential')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-xs transition">
+              📋 Sequential Mode
+            </button>
+            <button id="mode-custom-btn" onclick="requestModeSwitch('custom')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              🔢 Custom Length
+            </button>
+            <button id="mode-random-btn" onclick="requestModeSwitch('random')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              🔄 Random / Regenerate
+            </button>
+          </div>
+
+          <!-- Custom Length Selector -->
+          <div id="custom-length-controls" class="hidden flex flex-wrap items-center gap-1.5 bg-indigo-50/80 border border-indigo-100 px-3 py-2 rounded-xl">
+            <span class="text-xs font-bold text-indigo-800 mr-1">MCQs:</span>
+            <button type="button" onclick="selectCustomLength(25)" data-len="25" class="custom-len-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-600 hover:text-white transition">25</button>
+            <button type="button" onclick="selectCustomLength(50)" data-len="50" class="custom-len-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white border border-indigo-600 transition">50</button>
+            <button type="button" onclick="selectCustomLength(75)" data-len="75" class="custom-len-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-600 hover:text-white transition">75</button>
+            <button type="button" onclick="selectCustomLength(100)" data-len="100" class="custom-len-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-600 hover:text-white transition">100</button>
+          </div>
+        </div>
+
+        <p id="quiz-mode-description" class="text-xs text-slate-500">
+          Sequential Mode: Tests words #51 to #100 in order with direct foundation questions (no nuance traps).
+        </p>
+      </div>
+
+      <!-- Live Scoreboard Strip -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-3.5 sm:p-4">
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center">
+          <div class="bg-slate-50 rounded-xl p-2 border border-slate-100">
+            <div class="text-[11px] font-semibold text-slate-500">Total MCQs</div>
+            <div class="text-base sm:text-lg font-extrabold text-slate-800" id="q-stat-total">50</div>
+          </div>
+          <div class="bg-indigo-50/70 rounded-xl p-2 border border-indigo-100">
+            <div class="text-[11px] font-semibold text-indigo-600">Attempted</div>
+            <div class="text-base sm:text-lg font-extrabold text-indigo-700" id="q-stat-attempted">0</div>
+          </div>
+          <div class="bg-emerald-50 rounded-xl p-2 border border-emerald-100">
+            <div class="text-[11px] font-semibold text-emerald-600">Correct</div>
+            <div class="text-base sm:text-lg font-extrabold text-emerald-700" id="q-stat-correct">0</div>
+          </div>
+          <div class="bg-rose-50 rounded-xl p-2 border border-rose-100">
+            <div class="text-[11px] font-semibold text-rose-600">Incorrect</div>
+            <div class="text-base sm:text-lg font-extrabold text-rose-700" id="q-stat-incorrect">0</div>
+          </div>
+          <div class="bg-amber-50/80 rounded-xl p-2 border border-amber-100">
+            <div class="text-[11px] font-semibold text-amber-700">Remaining</div>
+            <div class="text-base sm:text-lg font-extrabold text-amber-700" id="q-stat-remaining">50</div>
+          </div>
+          <div class="bg-slate-900 rounded-xl p-2 text-white">
+            <div class="text-[11px] font-semibold text-slate-300">Accuracy</div>
+            <div class="text-base sm:text-lg font-extrabold text-emerald-400" id="q-stat-accuracy">0%</div>
+          </div>
+        </div>
+
+        <!-- Question Navigator Grid -->
+        <div class="mt-3 pt-3 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-600">Question Navigator:</span>
+            <span class="text-[11px] text-slate-400">Tap number or swipe left/right on card</span>
+          </div>
+          <div id="quiz-navigator-grid" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Active Quiz Card (Swipeable) -->
+      <div id="main-quiz-card" class="bg-white rounded-2xl shadow-md border border-slate-200 p-4 sm:p-6 select-none">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="quiz-q-number" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-extrabold">
+              Question 1 of 50
+            </span>
+            <span id="quiz-q-type" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+              Closest Synonym
+            </span>
+            <span id="quiz-q-style" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">
+              Foundation
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="quiz-word-pronunciation" class="text-xs font-mono text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+              /uh-PEEZ/
+            </span>
+            <button type="button" onclick="speakCurrentQuizWord()" title="Listen to pronunciation" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold border border-indigo-200 transition flex items-center gap-1">
+              <span>🔊</span><span>Listen</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-5">
+          <p class="text-xs uppercase tracking-wider font-bold text-slate-400 mb-1" id="quiz-instruction">
+            Select the word closest in meaning to:
+          </p>
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight" id="quiz-target-word">
+            APPEASE
+          </h3>
+        </div>
+
+        <div id="quiz-options-container" class="space-y-2.5"></div>
+
+        <!-- Instant Feedback Box -->
+        <div id="quiz-feedback-box" class="hidden mt-5 rounded-2xl p-4 border animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="space-y-1.5">
+              <div id="quiz-feedback-title" class="text-sm sm:text-base font-extrabold"></div>
+              <p id="quiz-feedback-reason" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+            <div class="text-right shrink-0 bg-white/85 px-3.5 py-2 rounded-xl border border-slate-200/70">
+              <div class="text-[10px] uppercase font-bold text-slate-400">Urdu Meaning</div>
+              <div id="quiz-feedback-urdu" class="urdu-text text-base sm:text-lg font-bold text-slate-900" dir="rtl"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+          <button id="quiz-prev-btn" onclick="navigateMainQuiz(-1)" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition disabled:opacity-40">
+            ← Previous
+          </button>
+
+          <span id="quiz-lock-hint" class="text-xs text-slate-400 text-center">
+            Tap any option for instant checking
+          </span>
+
+          <button id="quiz-next-btn" onclick="navigateMainQuiz(1)" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+            Next →
+          </button>
+        </div>
+      </div>
+
+      <!-- End-of-Quiz Banner with Save Report Button -->
+      <div id="quiz-complete-banner" class="hidden bg-gradient-to-r from-emerald-600 to-teal-700 text-white rounded-2xl p-5 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold">🎉 Quiz Round Completed!</h3>
+            <p class="text-xs sm:text-sm text-emerald-100 mt-1" id="quiz-complete-summary"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="saveCurrentQuizAttemptToHistory(true)" class="px-4 py-2.5 rounded-xl bg-white text-emerald-800 font-extrabold text-xs sm:text-sm shadow hover:bg-emerald-50 transition">
+              💾 Save Report
+            </button>
+            <button type="button" onclick="switchTab('weak')" class="px-4 py-2.5 rounded-xl bg-emerald-950/40 text-white border border-white/30 font-bold text-xs sm:text-sm hover:bg-emerald-950/60 transition">
+              🎯 Weak Words
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: WEAK WORDS PRACTICE                                            -->
+    <!-- ===================================================================== -->
+    <section id="tab-weak" class="tab-panel hidden space-y-4 animate-fade-in">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <span>🎯 Weak Words Practice</span>
+              <span id="weak-mode-badge" class="px-2.5 py-0.5 text-xs rounded-full bg-rose-100 text-rose-700 font-bold">0 Red Words</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Randomized NET MCQs for every Red word missed at least once, with instant feedback, audio, and swipe navigation.
+            </p>
+          </div>
+          <button id="restart-weak-btn" onclick="initWeakPractice()" class="hidden px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition shrink-0">
+            🔄 Reshuffle Weak Drill
+          </button>
+        </div>
+      </div>
+
+      <div id="weak-empty-state" class="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-3">
+        <div class="text-4xl">🌟</div>
+        <h3 class="text-base sm:text-lg font-bold text-slate-800">No Red (Weak) Words Yet!</h3>
+        <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
+          Any word you miss in the Dynamic NET Quiz automatically joins Red Words here for focused practice.
+        </p>
+        <button onclick="switchTab('quiz')" class="mt-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+          Go to Dynamic NET Quiz →
+        </button>
+      </div>
+
+      <div id="weak-quiz-card" class="hidden bg-white rounded-2xl shadow-md border border-rose-200 p-4 sm:p-6 select-none">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span id="weak-q-number" class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold">
+              Weak Word 1 of 1
+            </span>
+            <span id="weak-q-type" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">
+              Synonym Drill
+            </span>
+          </div>
+          <span class="text-xs font-bold text-slate-600" id="weak-drill-score">
+            Drill Score: 0 / 0
+          </span>
+        </div>
+
+        <div class="mb-5">
+          <p class="text-xs uppercase tracking-wider font-bold text-rose-500 mb-1" id="weak-instruction">
+            Select the closest synonym of:
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900" id="weak-target-word">WORD</h3>
+            <span class="text-xs font-mono text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg" id="weak-pronunciation">/pronunciation/</span>
+            <button type="button" onclick="speakCurrentWeakWord()" title="Listen to pronunciation" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 transition flex items-center gap-1">
+              <span>🔊</span><span>Listen</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="weak-options-container" class="space-y-2.5"></div>
+
+        <div id="weak-feedback-box" class="hidden mt-5 rounded-2xl p-4 border animate-fade-in">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div id="weak-feedback-title" class="text-sm sm:text-base font-extrabold"></div>
+              <p id="weak-feedback-explanation" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+            </div>
+            <div class="text-right shrink-0 bg-white/85 px-3.5 py-2 rounded-xl border border-slate-200/70">
+              <div class="text-[10px] uppercase font-bold text-slate-400">Urdu Meaning</div>
+              <div id="weak-feedback-urdu" class="urdu-text text-base sm:text-lg font-bold text-slate-900" dir="rtl"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+          <span class="text-xs text-slate-400" id="weak-lock-hint">Tap an option or swipe left for next</span>
+          <button id="weak-next-btn" onclick="nextWeakQuestion()" class="hidden px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-rose-600 hover:bg-rose-700 text-white shadow transition">
+            Next Weak Word →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: PROGRESS, SAVED HISTORY & COPYABLE REPORT                      -->
+    <!-- ===================================================================== -->
+    <section id="tab-report" class="tab-panel hidden space-y-5 animate-fade-in">
+      <!-- 3 Categorized Word Lists -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-200 p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-extrabold text-emerald-800">🟢 Green Words</span>
+            <span id="green-count-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">0</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mb-3">All recorded attempts answered correctly.</p>
+          <div id="green-words-list" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-rose-200 p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-extrabold text-rose-800">🔴 Red Words</span>
+            <span id="red-count-pill" class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold">0</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mb-3">Any attempt answered wrong — needs revision.</p>
+          <div id="red-words-list" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-amber-200 p-4 flex flex-col">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-extrabold text-amber-800">🟡 Yellow Words</span>
+            <span id="yellow-count-pill" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">50</span>
+          </div>
+          <p class="text-[11px] text-slate-500 mb-3">Not yet attempted in any quiz.</p>
+          <div id="yellow-words-list" class="flex flex-wrap gap-1.5 max-h-48 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- Saved Quiz Attempt History -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">🕒 Saved Quiz Attempt History</h2>
+            <p class="text-xs text-slate-500">Saved sessions with mode, timestamp, score, accuracy, and Green/Red breakdown</p>
+          </div>
+          <button type="button" onclick="clearAttemptHistory()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 transition">
+            Clear History
+          </button>
+        </div>
+        <div id="history-list-container" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Plain-Text Progress Report Box -->
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">📋 NET Vocabulary Progress Report</h2>
+            <p class="text-xs text-slate-500">Plain-text summary ready to copy and paste</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="copyProgressReport()" id="copy-report-btn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition flex items-center gap-1.5">
+              <span>📋 Copy Progress Report</span>
+            </button>
+            <button type="button" onclick="openResetAllModal()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+              Reset All Data
+            </button>
+          </div>
+        </div>
+
+        <pre id="report-preview-box" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm font-mono whitespace-pre-wrap leading-relaxed overflow-x-auto"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Conditional Save Modal (When switching/regenerating with >= 1 solved question) -->
+  <div id="conditional-save-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4 animate-fade-in">
+      <h3 class="text-base font-extrabold text-slate-900">Save Current Quiz Progress?</h3>
+      <p class="text-xs sm:text-sm text-slate-600" id="conditional-save-desc">
+        You have solved questions in the current quiz. Would you like to save this attempt to your history before moving on?
+      </p>
+      <div class="flex flex-col sm:flex-row justify-end gap-2 pt-2">
+        <button type="button" onclick="cancelPendingAction()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">
+          Cancel
+        </button>
+        <button type="button" onclick="resolveConditionalSave(false)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">
+          🗑️ Don't Save &amp; Move to Next
+        </button>
+        <button type="button" onclick="resolveConditionalSave(true)" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white">
+          💾 Save &amp; Move to Next
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset All Data Confirmation Modal -->
+  <div id="reset-all-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200 space-y-4 animate-fade-in">
+      <h3 class="text-base font-extrabold text-slate-900">Reset All Data?</h3>
+      <p class="text-xs sm:text-sm text-slate-600">
+        This will permanently delete all recorded word mastery statuses, active quiz progress, and saved quiz attempt history for this dashboard.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeResetAllModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">
+          Cancel
+        </button>
+        <button type="button" onclick="confirmResetAllData()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">
+          Yes, Reset All Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm font-semibold border border-slate-700 animate-fade-in"></div>
+
+  <script src="words.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
