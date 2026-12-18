@@ -246,7 +246,7 @@
         return true;
       });
 
-      document.getElementById("word-list-count-label").innerHTML = (state.onlyIds ? '<button onclick="state.onlyIds=null;renderWordCards()" class="mr-2 px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">Today\'s words only — show all ✕</button>' : "") + `Showing ${filtered.length} of ${VOCAB_DATA.length} words • Tap card header to expand details`;
+      document.getElementById("word-list-count-label").innerHTML = (state.onlyIds ? '<button onclick="state.onlyIds=null;renderWordCards()" class="mr-2 px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">Today\'s words only — show all ✕</button>' : "") + `Showing ${filtered.length} of ${VOCAB_DATA.length} words (${VOCAB_DATA.filter(w => w.enriched).length} with full details) • Tap card header to expand`;
 
       if (filtered.length === 0) {
         container.innerHTML = `
@@ -323,17 +323,18 @@
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">English Definition</span>
                 <p class="text-slate-800 font-medium mt-0.5">${item.definition}</p>
               </div>
+              ${item.enriched ? '' : '<div class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">⏳ Urdu meaning, synonyms, antonyms and root details for this word are being added.</div>'}
 
               <div class="${item.enriched ? 'grid' : 'hidden'} grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-2.5">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block mb-1.5">Synonyms (4)</span>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block mb-1.5">Synonyms (${item.synonyms.length})</span>
                   <div class="flex flex-wrap gap-1">
                     ${item.synonyms.map(s => `<span class="px-2 py-0.5 bg-white text-emerald-800 border border-emerald-200 rounded-md text-xs font-semibold">${s}</span>`).join("")}
                   </div>
                 </div>
 
                 <div class="bg-rose-50/70 border border-rose-100 rounded-xl p-2.5">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700 block mb-1.5">Antonyms (3)</span>
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-rose-700 block mb-1.5">Antonyms (${item.antonyms.length})</span>
                   <div class="flex flex-wrap gap-1">
                     ${item.antonyms.map(a => `<span class="px-2 py-0.5 bg-white text-rose-800 border border-rose-200 rounded-md text-xs font-semibold">${a}</span>`).join("")}
                   </div>
