@@ -246,7 +246,7 @@
         return true;
       });
 
-      document.getElementById("word-list-count-label").innerHTML = (state.onlyIds ? '<button onclick="state.onlyIds=null;renderWordCards()" class="mr-2 px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">Today\'s words only — show all ✕</button>' : "") + `Showing ${filtered.length} of ${VOCAB_DATA.length} words (${VOCAB_DATA.filter(w => w.enriched).length} with full details) • Tap card header to expand`;
+      document.getElementById("word-list-count-label").innerHTML = (state.onlyIds ? '<button onclick="state.onlyIds=null;renderWordCards()" class="mr-2 px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">Today\'s words only — show all ✕</button>' : "") + `Showing ${filtered.length} of ${VOCAB_DATA.length} words (${VOCAB_DATA.filter(w => w.origin).length} with root details, ${VOCAB_DATA.filter(w => w.urdu).length} with Urdu) • Tap card header to expand`;
 
       if (filtered.length === 0) {
         container.innerHTML = `
@@ -323,7 +323,7 @@
                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">English Definition</span>
                 <p class="text-slate-800 font-medium mt-0.5">${item.definition}</p>
               </div>
-              ${item.enriched ? '' : '<div class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">⏳ Urdu meaning, synonyms, antonyms and root details for this word are being added.</div>'}
+              ${item.origin ? '' : '<div class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2">🌱 Root word, example sentence and memory trick for this word are still being added.</div>'}
 
               <div class="${item.enriched ? 'grid' : 'hidden'} grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div class="bg-emerald-50/70 border border-emerald-100 rounded-xl p-2.5">
@@ -462,6 +462,10 @@
         ...wordObj.antonyms.map(a => a.toLowerCase())
       ]);
 
+      const mine = new Set([...wordObj.synonyms, ...wordObj.antonyms].map(x => x.toLowerCase()));
+      VOCAB_DATA.forEach(o => {
+        if (o.id !== wordObj.id && o.synonyms.some(x => mine.has(x.toLowerCase()))) o.synonyms.forEach(x => forbid.add(x.toLowerCase()));
+      });
       let distractors = [];
       if (allowNuanceTrap && Math.random() < 0.5) {
         const sameDiff = [];
